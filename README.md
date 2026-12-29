@@ -16,5 +16,5 @@ enascii --help
 
 ```bash
 cd ~/Downloads
-install -m 755 enascii-en ~/.local/bin/enascii
+install -m 755 enascii ~/.local/bin/enascii
 ```
