@@ -28,3 +28,6 @@ git clone https://github.com/Dravenordagoat/enascii.git
 cd enascii
 install -m 755 enascii ~/.local/bin/enascii
 ```
+## Demo
+
+![enascii demo](assets/demo.png)
