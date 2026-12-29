@@ -12,3 +12,9 @@ enascii
 ```bash
 enascii --help
 ```
+## How to install ?
+
+```bash
+cd ~/Downloads
+install -m 755 enascii-en ~/.local/bin/enascii
+```
