@@ -24,7 +24,7 @@ install -m 755 enascii ~/.local/bin/enascii
 
 ```bash
 sudo apt update && sudo apt install -y python3-pil
-git clone [https://github.com/Dravenordagoat/enascii.git](https://github.com/Dravenordagoat/enascii.git)
+git clone https://github.com/Dravenordagoat/enascii.git
 cd enascii
 install -m 755 enascii ~/.local/bin/enascii
 ```
