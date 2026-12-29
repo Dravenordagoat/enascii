@@ -20,10 +20,11 @@ cd enascii
 pip install -r requirements.txt
 install -m 755 enascii ~/.local/bin/enascii
 ```
-### For Debian based OS make sure to install :
+## For Debian-based OS
+
 ```bash
-git clone https://github.com/Dravenordagoat/enascii.git
+sudo apt update && sudo apt install -y python3-pil
+git clone [https://github.com/Dravenordagoat/enascii.git](https://github.com/Dravenordagoat/enascii.git)
 cd enascii
-pip install -r requirements.txt
 install -m 755 enascii ~/.local/bin/enascii
 ```
