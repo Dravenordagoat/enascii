@@ -15,6 +15,15 @@ enascii --help
 ## How to install ?
 
 ```bash
-cd ~/Downloads
+git clone https://github.com/Dravenordagoat/enascii.git
+cd enascii
+pip install -r requirements.txt
+install -m 755 enascii ~/.local/bin/enascii
+```
+### For Debian based OS make sure to install :
+```bash
+git clone https://github.com/Dravenordagoat/enascii.git
+cd enascii
+pip install -r requirements.txt
 install -m 755 enascii ~/.local/bin/enascii
 ```
