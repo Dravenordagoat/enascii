@@ -1,6 +1,6 @@
 # enascii
 <Head>
-Convert an image to ASCII art in the terminal and save it as `.txt`, `.png`, or `.jpg`.
+Convert an image to ASCII art in the terminal and save it as .txt, .png, or .jpg.
 
 ## Usage
 
