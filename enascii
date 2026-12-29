@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""enascii: convert an image to ASCII art and save it."""
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+try:
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+except ImportError:
+    sys.exit("Pillow is missing: sudo apt install python3-pil")
+
+# From darkest to brightest (for a black background)
+CHARACTERS = " .:-=+*#%@"
+
+
+def load_font(size=14):
+    try:
+        return ImageFont.truetype("DejaVuSansMono.ttf", size)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def cell_size(font):
+    """Width and height of one character, in pixels."""
+    width = round(font.getlength("M"))
+    height = font.getbbox("Mg|@")[3] + 2
+    return width, height
+
+
+def convert(source, columns, invert):
+    """Return rows of (character, color) pairs."""
+    with Image.open(source) as original:
+        image = ImageOps.exif_transpose(original).convert("RGBA")
+    background = Image.new("RGBA", image.size, "black")
+    image = Image.alpha_composite(background, image).convert("RGB")
+    cw, ch = cell_size(load_font())
+    rows = max(1, round(columns * image.height / image.width * cw / ch))
+    image = image.resize((columns, rows))
+    gray = image.convert("L")
+    ramp = CHARACTERS[::-1] if invert else CHARACTERS
+    return [[(ramp[gray.getpixel((x, y)) * (len(ramp) - 1) // 255],
+              image.getpixel((x, y)))
+             for x in range(columns)]
+            for y in range(rows)]
+
+
+def show(art, color):
+    for row in art:
+        if color:
+            print("".join(f"\033[38;2;{r};{g};{b}m{c}" for c, (r, g, b) in row)
+                  + "\033[0m")
+        else:
+            print("".join(c for c, _ in row))
+
+
+def save(art, output, source, color):
+    output = Path(output).expanduser()
+    extension = output.suffix.lower()
+    if extension not in (".txt", ".png", ".jpg", ".jpeg"):
+        raise ValueError("use a .png, .jpg or .txt file name")
+    if output.exists():
+        if output.samefile(source):
+            raise ValueError("this would overwrite the original image")
+        raise ValueError(f"{output} already exists, pick another name")
+    if extension == ".txt":
+        text_data = "\n".join("".join(c for c, _ in l) for l in art)
+        output.write_text(text_data + "\n", encoding="utf-8")
+    else:
+        font = load_font()
+        cw, ch = cell_size(font)
+        image = Image.new("RGB", (len(art[0]) * cw, len(art) * ch), "black")
+        draw = ImageDraw.Draw(image)
+        for y, row in enumerate(art):
+            for x, (c, rgb) in enumerate(row):
+                draw.text((x * cw, y * ch), c, font=font,
+                            fill=rgb if color else (230, 230, 230))
+        image.save(output)
+    print(f"Saved: {output}")
+
+
+def main():
+    options = argparse.ArgumentParser(description="Image to ASCII art.")
+    options.add_argument("image")
+    options.add_argument("-l", "--width", type=int,
+                         help="number of characters per line")
+    options.add_argument("-c", "--color", action="store_true")
+    options.add_argument("-i", "--invert", action="store_true",
+                         help="invert light and dark")
+    options.add_argument("-o", "--output", help=".png, .jpg or .txt file")
+    args = options.parse_args()
+
+    columns = args.width
+    if columns is None:
+        columns = min(120, shutil.get_terminal_size().columns - 1)
+    if not 1 <= columns <= 500:
+        sys.exit("Width must be between 1 and 500.")
+    source = Path(args.image).expanduser()
+    try:
+        art = convert(source, columns, args.invert)
+    except OSError as error:
+        sys.exit(f"Cannot read the image: {error}")
+    show(art, args.color)
+
+    if args.output:
+        try:
+            save(art, args.output, source, args.color)
+        except (OSError, ValueError) as error:
+            sys.exit(f"Not saved: {error}")
+        return
+    while sys.stdin.isatty():
+        try:
+            name = input("\nSave as (.png, .jpg, .txt; "
+                        "Enter to quit): ").strip()
+            if not name:
+                return
+            save(art, name, source, args.color)
+            return
+        except (OSError, ValueError) as error:
+            print(f"Not saved: {error}")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+
+
+if __name__ == "__main__":
+    main()
